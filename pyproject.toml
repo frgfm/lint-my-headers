@@ -56,8 +56,8 @@ build = ["uv>=0.13.4,<1.0.0"]
 docs = ["zensical==0.0.67"]
 quality = [
     "ruff==0.17.6",
-    "ty==0.0.115",
-    "prek==0.5.12",
+    "ty==1.1.0",
+    "prek==0.6.0",
 ]
 
 [tool.ruff]
