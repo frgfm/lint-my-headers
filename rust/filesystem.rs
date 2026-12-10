@@ -312,7 +312,22 @@ fn unsafe_path(
     Ok(None)
 }
 
+/// The first half of a guarded `read`, so callers can inspect bytes before `finish`.
+pub struct Opened {
+    pub bytes: Vec<u8>,
+    before: Metadata,
+    file: File,
+    opened: Metadata,
+    links: u64,
+    #[cfg(windows)]
+    original_id: FileId,
+}
+
 pub fn read(path: &Path, project_root: &Path) -> io::Result<Snapshot> {
+    finish(open(path)?, path, project_root)
+}
+
+pub fn open(path: &Path) -> io::Result<Opened> {
     let before = fs::symlink_metadata(path)?;
     let mut file = File::open(path)?;
     let opened = file.metadata()?;
@@ -325,6 +340,27 @@ pub fn read(path: &Path, project_root: &Path) -> io::Result<Snapshot> {
         .map_err(io::Error::other)?;
     // Capacity is already reserved; avoid File's extra metadata/seek size hint.
     (&mut file).take(u64::MAX).read_to_end(&mut bytes)?;
+    Ok(Opened {
+        bytes,
+        before,
+        file,
+        opened,
+        links,
+        #[cfg(windows)]
+        original_id,
+    })
+}
+
+pub fn finish(opened: Opened, path: &Path, project_root: &Path) -> io::Result<Snapshot> {
+    let Opened {
+        bytes,
+        before,
+        file,
+        opened,
+        links,
+        #[cfg(windows)]
+        original_id,
+    } = opened;
     let read_metadata = file.metadata()?;
     let after = fs::symlink_metadata(path)?;
     let mut unsafe_reason = unsafe_path(path, &after, links, project_root)?;
