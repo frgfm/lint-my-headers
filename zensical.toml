@@ -52,6 +52,18 @@ scheme = "default"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
+[project.plugins.llmstxt.sections]
+"Documentation" = [
+  "index.md",
+  "getting-started.md",
+  "configuration.md",
+  "integrations.md",
+  "diagnostics.md",
+  "migrating-from-addlicense.md",
+  "comparison.md",
+  "benchmarks.md",
+]
+
 [project.markdown_extensions]
 admonition = {}
 pymdownx.details = {}
