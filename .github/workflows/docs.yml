@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths: &paths [docs/**, zensical.toml, wrangler.toml, pyproject.toml, uv.lock, Makefile,
-      .github/prepare_docs_assets.sh, .github/prepare_docs_fonts.sh, .github/workflows/docs.yml]
+      .github/docs_worker.js, .github/prepare_docs_assets.sh, .github/prepare_docs_fonts.sh, .github/workflows/docs.yml]
   pull_request:
     branches: [main]
     paths: *paths
@@ -43,6 +43,11 @@ jobs:
           node-version: "24.22.1"
       - name: Validate Wrangler configuration without deploying
         run: npx --yes wrangler@"$WRANGLER_VERSION" deploy --dry-run
+      - name: Check that agents can request Markdown
+        run: |
+          npx --yes wrangler@"$WRANGLER_VERSION" dev --local --port 8787 &
+          curl -sSf --retry 30 --retry-delay 1 --retry-connrefused -D - -o /dev/null -H 'Accept: text/markdown' \
+            http://localhost:8787/lint-my-headers/ | grep -i '^content-type: text/markdown'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: documentation

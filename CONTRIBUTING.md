@@ -93,8 +93,10 @@ notices are build inputs downloaded separately.
 Publish the generated static HTML at
 `https://docs.fgfm.dev/lint-my-headers/`. Cloudflare Workers static assets is a
 good fit for a shared documentation domain: `wrangler.toml` keeps the domain,
-asset routing, and deployment configuration in the repository. Assets are served
-directly without JavaScript Worker code.
+asset routing, and deployment configuration in the repository. A small Worker,
+`.github/docs_worker.js`, returns a page's Markdown copy when a client sends
+`Accept: text/markdown` and advertises `llms.txt` in a `Link` header. Zensical's
+`llmstxt` plugin generates both; list new pages under it in `zensical.toml`.
 
 | Consideration | GitHub Pages | Cloudflare Workers static assets |
 | --- | --- | --- |

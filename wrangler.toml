@@ -1,5 +1,6 @@
 name = "lint-my-headers-docs"
 compatibility_date = "2026-09-01"
+main = ".github/docs_worker.js"
 workers_dev = false
 preview_urls = true
 
@@ -9,6 +10,8 @@ routes = [{ pattern = "docs.fgfm.dev", custom_domain = true }]
 
 [assets]
 directory = ".docs-site"
+binding = "ASSETS"
+run_worker_first = ["/lint-my-headers/*", "!/lint-my-headers/assets/*"]
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
 
